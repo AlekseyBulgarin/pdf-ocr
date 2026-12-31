@@ -11,7 +11,16 @@
 
 Требования: [Docker Desktop](https://www.docker.com/products/docker-desktop/) для Windows.
 
-```bash
+В корне проекта создайте `.env` из шаблона. Если файл уже есть, сохраните свои настройки. Команды для PowerShell доступны ниже.
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+docker compose config --quiet
+```
+
+Если проверка завершилась без ошибок, запустите сервисы.
+
+```powershell
 docker compose up --build
 ```
 
@@ -27,6 +36,16 @@ docker compose up --build
 Состояние задач в PostgreSQL; **файлы** PDF (вход/выход) — в `./data/` на хосте (монтирование в `api` и `worker`).
 
 **Если страница «висит»:** попробуйте **`http://127.0.0.1:3000`** (Docker/WSL и IPv6); порты: фронт `3000:3000`, `http://127.0.0.1:8000/health` = `ok`.
+
+## Проверка интерфейсной логики
+
+Из корня проекта с Node.js 24, без Docker и установки пакетов:
+
+```bash
+node --test frontend.test.mjs
+```
+
+Тесты проверяют оценку времени для трёх режимов OCR и валидацию полей регистрации. Само распознавание PDF требует запуска сервисов.
 
 ## Использование
 
