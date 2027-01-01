@@ -14,9 +14,14 @@ interface FileDropzoneProps {
 }
 
 export function FileDropzone({ file, onFile, disabled, className }: FileDropzoneProps) {
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive, fileRejections } = useDropzone({
     accept: { "application/pdf": [".pdf"] },
     maxFiles: 1,
+    minSize: 1,
+    validator: (candidate) =>
+      candidate.name.toLowerCase().endsWith(".pdf")
+        ? null
+        : { code: "invalid-extension", message: "Выберите файл с расширением .pdf" },
     multiple: false,
     disabled: disabled || !!file,
     onDrop: (accepted) => {
@@ -82,9 +87,18 @@ export function FileDropzone({ file, onFile, disabled, className }: FileDropzone
         </p>
         <p className="mt-1 text-sm text-muted-foreground">или нажмите, чтобы выбрать с диска</p>
         <p className="mt-3 text-xs text-muted-foreground">
-          Можно и толстые многостраничные документы — главное, чтобы на диске хватило места.
+          Выберите один непустой файл с расширением .pdf.
         </p>
       </div>
+      {fileRejections.length > 0 && (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {fileRejections.length > 1 || fileRejections[0].errors.some((error) => error.code === "too-many-files")
+            ? "Загрузите один PDF за раз."
+            : fileRejections[0].file.size === 0
+              ? "Файл пуст. Выберите другой PDF."
+              : "Выберите файл с расширением .pdf."}
+        </p>
+      )}
     </div>
   );
 }
