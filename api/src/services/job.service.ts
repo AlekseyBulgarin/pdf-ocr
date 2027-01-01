@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import type { MultipartFile, MultipartValue } from "@fastify/multipart";
 import type { Prisma } from "@prisma/client";
 import { Job } from "@prisma/client";
+import { hasPdfHeader } from "../lib/pdf.js";
 import { AppError } from "../lib/app-error.js";
 import { toJobOut } from "../mappers/job.mapper.js";
 import { createJobFormSchema, listJobsQuerySchema, type ListJobsQuery } from "../schemas/job.zod.js";
@@ -90,6 +91,9 @@ export class JobService {
     }
 
     const { fields, filename: originalName } = parsePdfJobFormFields(fileFieldName, other);
+    if (!hasPdfHeader(buffer)) {
+      throw new AppError(400, "Не найден заголовок PDF. Проверьте файл.", "invalid_file");
+    }
     const uid = randomUUID().replace(/-/g, "");
     const inName = `${uid}__${originalName}`;
     const inPath = join(inputDir(), inName);
