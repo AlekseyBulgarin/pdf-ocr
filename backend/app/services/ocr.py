@@ -14,6 +14,7 @@ from sqlmodel import Session
 from ..db import engine
 from ..models import Job, JobStatus
 from . import progress
+from .options import ocr_options
 
 logger = logging.getLogger(__name__)
 
@@ -112,25 +113,11 @@ def run_ocr_sync(job_id: int) -> None:
 
     token = _current_job_id.set(job_id)
     try:
-        kwargs = {
-            "language": params["language"],
-            "jobs": max(1, os.cpu_count() or 1),
-            "output_type": "pdfa",
-            "optimize": params["optimize"],
-            "deskew": params["deskew"],
-            "plugins": ["app.services.ocr"],
-            "use_threads": True,
-        }
-        # skip_text: skip pages that ocrmypdf considers to already have text. Mixed or
-        # noisy PDFs often get most pages “skipped” (no new OCR) while one image-only
-        # page is recognized — use force_ocr for full scans. See OcrSettings help text.
-        mode = params["mode"]
-        if mode == "force_ocr":
-            kwargs["force_ocr"] = True
-        elif mode == "redo_ocr":
-            kwargs["redo_ocr"] = True
-        else:
-            kwargs["skip_text"] = True
+        kwargs = ocr_options(
+            params["language"], params["mode"], params["deskew"], params["optimize"]
+        )
+        kwargs["plugins"] = ["app.services.ocr"]
+        kwargs["jobs"] = max(1, os.cpu_count() or 1)
 
         progress.publish_threadsafe(
             job_id, {"phase": "starting", "progress": 0.0, "page": 0}
