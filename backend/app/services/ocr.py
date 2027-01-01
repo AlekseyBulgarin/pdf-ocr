@@ -14,6 +14,7 @@ from sqlmodel import Session
 from ..db import engine
 from ..models import Job, JobStatus
 from . import progress
+from .pages import page_snapshot
 from .options import ocr_options
 
 logger = logging.getLogger(__name__)
@@ -40,7 +41,7 @@ class ProgressTracker:
         self.disable = kwargs.get("disable", False)
 
     def __enter__(self):
-        if self.job_id is not None:
+        if self.job_id is not None and self.unit == "page":
             progress.publish_threadsafe(
                 self.job_id,
                 {
@@ -55,17 +56,17 @@ class ProgressTracker:
     def __exit__(self, exc_type, exc, tb):
         return False
 
-    def update(self, n: int = 1, **_kwargs) -> None:
+    def update(self, n: float = 1, **_kwargs) -> None:
         self.n += n
-        if self.job_id is None:
+        if self.job_id is None or self.unit != "page":
             return
-        frac = (self.n / self.total) if self.total else 0.0
+        page, frac = page_snapshot(self.n, self.total)
         progress.publish_threadsafe(
             self.job_id,
             {
                 "phase": self.desc or "processing",
                 "total": self.total,
-                "page": self.n,
+                "page": page,
                 "progress": frac,
             },
         )
@@ -75,7 +76,7 @@ class ProgressTracker:
                 if job:
                     if self.total:
                         job.total_pages = max(job.total_pages, self.total)
-                    job.current_page = self.n
+                    job.current_page = page
                     job.progress = frac
                     s.add(job)
                     s.commit()
