@@ -110,7 +110,7 @@ export class JobService {
       currentPage: 0,
       language: fields.language,
       optimize: fields.optimize,
-      deskew: fields.deskew,
+      deskew: fields.mode !== "redo_ocr" && fields.deskew,
       mode: fields.mode,
       inputPath: inPath,
       outputPath: outPath,

@@ -2,7 +2,7 @@ import type { OcrMode } from "@/features/ocr";
 
 const modeLabels: Record<OcrMode, string> = {
   force_ocr: "все страницы (как для обычного скана)",
-  redo_ocr: "только сомнительные места",
+  redo_ocr: "замена старого слоя OCR",
   skip_text: "не трогать страницы, где текст уже есть",
 };
 

@@ -88,7 +88,7 @@ export function OcrSettings({ value, onChange, disabled, className }: OcrSetting
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="force_ocr">Все страницы — обычно так и нужно для сканов</SelectItem>
-              <SelectItem value="redo_ocr">Только там, где текст выглядит «битым»</SelectItem>
+              <SelectItem value="redo_ocr">Заменить старый слой OCR</SelectItem>
               <SelectItem value="skip_text">Не трогать страницы, где текст уже распознан</SelectItem>
             </SelectContent>
           </Select>
@@ -103,12 +103,14 @@ export function OcrSettings({ value, onChange, disabled, className }: OcrSetting
             <Label htmlFor="deskew" className="text-base">
               Выровнять слегка перекошенные страницы
             </Label>
-            <p className="text-xs text-muted-foreground">Полезно, если скан «уехал» на бок при подаче в сканер.</p>
+            <p className="text-xs text-muted-foreground">{value.mode === "redo_ocr"
+                ? "При замене слоя OCR выравнивание недоступно."
+                : "Помогает исправить наклон скана."}</p>
           </div>
           <Switch
             id="deskew"
-            checked={value.deskew}
-            disabled={disabled}
+            checked={value.mode !== "redo_ocr" && value.deskew}
+            disabled={disabled || value.mode === "redo_ocr"}
             onCheckedChange={(v) => set("deskew", v)}
             className="shrink-0"
           />
